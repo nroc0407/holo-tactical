@@ -6,8 +6,9 @@ The following are licensed under the Creative Commons Attribution 4.0 Internatio
 
 - the 3D models in godot/demo/models/ (from the Theseus project),
 - the images in docs/,
+- the JSON, binary and image verification fixtures in reference/fixtures/,
 - the documentation (README.md, SPEC.md, SPEC.ko.md, CHANGELOG.md and the README files in
-  subfolders),
+  subfolders, including docs/PORTING.md and docs/PORTING.ko.md),
 - the data in godot/addons/holo_tactical/data/ (palette.json, symbols.json).
 
 You may copy, redistribute, remix, transform and build upon them for any purpose, including

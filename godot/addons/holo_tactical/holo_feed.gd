@@ -7,7 +7,7 @@ extends RefCounted
 ## Vector3(cos h, 0, sin h): Basis(Vector3.UP, -h) turns a model whose bow is +X onto it.
 ## Plan points (x, z) are Vector2(world.x, world.z).
 
-## Kinds of contact the views know: their symbol (holo_symbols.gd) and fallback silhouette.
+## Kinds of contact the views know: data/symbols.json and holo_shapes.gd's fallback silhouette.
 const KINDS := ["own", "plane", "missile", "drone", "boat", "boss"]
 
 

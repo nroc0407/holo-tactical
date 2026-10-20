@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Document the exact portable snapshot/mesh, coordinate, silhouette, table, history, rendering and dump contracts (English/Korean).
+- Add a versioned JSON schema, fixed numeric fixtures, a diagnostic binary/image and Python/Godot verification runners; no engine port is included.
+- Fix the contour `--self-test` option; match Python feature-edge rounding/degenerate handling to Godot and handle empty meshes.
+- Correct spec details for grid welding, table alpha floor, altitude threshold/action signals, animation clocks and blast colours.
+- Tag new line dumps with v1/little-endian metadata; validate dump size, camera basis and numeric values while retaining legacy headers.
 - Licence: MIT for code, CC BY 4.0 for models, images, documentation and data (credit is all that is asked).
 
 ## 0.1.0

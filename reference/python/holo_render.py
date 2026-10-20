@@ -22,8 +22,40 @@ GLOW = [(2.0, .55), (9.0, .35), (28.0, .25)]
 
 def load(folder, name):
     header = json.loads((folder / f'{name}.json').read_text(encoding='utf8'))
-    raw = np.fromfile(folder / f'{name}.bin', dtype=np.float32)
-    n = int(header['vertices'])
+    if not isinstance(header, dict):
+        raise ValueError('dump header must be a JSON object')
+    version = header.get('format_version', 1)
+    if type(version) is not int or version != 1 or header.get('byte_order', 'little') != 'little':
+        raise ValueError('unsupported line dump version or byte order')
+    n = header.get('vertices')
+    if type(n) is not int or n < 0 or n % 2:
+        raise ValueError('vertices must be a nonnegative even integer')
+    data = (folder / f'{name}.bin').read_bytes()
+    if len(data) != n * 7 * 4:
+        raise ValueError(f'expected {n * 28} bytes for {n} vertices, got {len(data)}')
+    raw = np.frombuffer(data, dtype='<f4')
+
+    def numeric_array(field, length):
+        value = header.get(field)
+        if (not isinstance(value, list) or len(value) != length or
+                any(type(item) not in (int, float) for item in value)):
+            raise ValueError(f'{field} must contain {length} JSON numbers')
+        return np.asarray(value, dtype=np.float64)
+
+    basis = numeric_array('basis', 9)
+    origin = numeric_array('origin', 3)
+    scalars = {}
+    for field in ('near', 'fov'):
+        value = header.get(field)
+        if type(value) not in (int, float):
+            raise ValueError(f'{field} must be a JSON number')
+        scalars[field] = float(value)
+    near, fov = scalars['near'], scalars['fov']
+    if not np.isfinite(np.r_[raw, basis, origin, near, fov]).all() or not (0 < fov < 180) or near <= 0:
+        raise ValueError('dump values must be finite; near > 0 and 0 < fov < 180')
+    axes = basis.reshape(3, 3)
+    if not np.allclose(axes @ axes.T, np.eye(3), atol=1e-5, rtol=0) or not np.isclose(np.linalg.det(axes), 1, atol=1e-5, rtol=0):
+        raise ValueError('camera basis must be an orthonormal right-handed frame')
     return header, raw[:n * 3].reshape(n, 3), raw[n * 3:n * 3 + n * 4].reshape(n, 4)
 
 

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:holo-tactical:snapshot:1",
+  "title": "Holo Tactical portable snapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "time", "origin", "contacts", "rounds", "runners", "events", "terrain_contours", "shoals", "models"],
+  "properties": {
+    "version": {"const": 1},
+    "time": {"type": "number", "minimum": 0},
+    "origin": {
+      "type": "object", "additionalProperties": false,
+      "required": ["position", "heading"],
+      "properties": {"position": {"$ref": "#/$defs/v3"}, "heading": {"type": "number"}}
+    },
+    "contacts": {"type": "array", "items": {"$ref": "#/$defs/contact"}},
+    "rounds": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "position", "friendly"],
+        "properties": {"id": {"$ref": "#/$defs/id"}, "position": {"$ref": "#/$defs/v3"}, "friendly": {"type": "boolean"}}
+      }
+    },
+    "runners": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false, "required": ["position", "velocity"],
+        "properties": {"position": {"$ref": "#/$defs/v3"}, "velocity": {"$ref": "#/$defs/v3"}}
+      }
+    },
+    "events": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "kind", "position", "radius"],
+        "properties": {
+          "id": {"type": "integer", "minimum": 0}, "kind": {"enum": ["kill", "hit", "splash"]},
+          "position": {"$ref": "#/$defs/v3"}, "radius": {"type": "number", "exclusiveMinimum": 0}
+        }
+      }
+    },
+    "terrain_contours": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false, "required": ["level", "ring"],
+        "properties": {
+          "level": {"type": "number"},
+          "ring": {"type": "array", "minItems": 3, "items": {"$ref": "#/$defs/v2"}}
+        }
+      }
+    },
+    "shoals": {"type": "array", "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/v2"}}},
+    "models": {"type": "object", "additionalProperties": {"$ref": "#/$defs/model"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1},
+    "v2": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+    "v3": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+    "matrix": {
+      "type": "array", "minItems": 4, "maxItems": 4,
+      "items": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}}
+    },
+    "contact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "kind", "position", "velocity", "heading", "size"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "kind": {"enum": ["own", "plane", "missile", "drone", "boat", "boss"]},
+        "position": {"$ref": "#/$defs/v3"}, "velocity": {"$ref": "#/$defs/v3"},
+        "heading": {"type": "number"}, "size": {"type": "number", "exclusiveMinimum": 0},
+        "beam": {"type": "number", "minimum": 0}, "closing": {"type": "boolean"},
+        "model_key": {"$ref": "#/$defs/id"}, "model_to_world": {"$ref": "#/$defs/matrix"}
+      },
+      "dependentRequired": {"model_key": ["model_to_world"], "model_to_world": ["model_key"]}
+    },
+    "model": {
+      "type": "object", "additionalProperties": false, "required": ["vertices", "triangles"],
+      "properties": {
+        "vertices": {"type": "array", "items": {"$ref": "#/$defs/v3"}},
+        "triangles": {
+          "type": "array", "items": {
+            "type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    }
+  }
+}

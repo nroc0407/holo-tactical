@@ -15,16 +15,19 @@ interface, so it fits any game that can list its contacts.
 | Path | Contents |
 |---|---|
 | `SPEC.md` (`SPEC.ko.md` in Korean) | Engine-neutral spec: coordinates, feed data, look, symbols, wireframe tracing, contours, both views, glow, line dump, porting checklist |
+| `docs/PORTING.md` (`PORTING.ko.md` in Korean) | Exact interchange contract, coordinate adapters, geometry formulas, lifecycle and rendering comparison rules |
 | `godot/addons/holo_tactical/` | The Godot 4.7 implementation (GDScript). Copy this folder into a project |
 | `godot/addons/holo_tactical/data/` | `palette.json` (colours and numbers) and `symbols.json`: the engine-neutral data |
 | `godot/demo/` | A made-up battle feed and demo scene (primitive models), plus `trial.tscn`: the same battle with real game models (`demo/models/`) |
 | `godot/tools/capture_demo.gd` | Runs a demo without a window and dumps the hologram lines |
-| `reference/python/` | Reference implementations: `holo_edges.py` (feature edges), `holo_contours.py` (contours), `holo_render.py` (line dump to PNG) |
+| `reference/python/` | Feature edges, contours, silhouettes/table geometry, line-dump renderer and portable verification runner |
+| `reference/fixtures/` | Versioned snapshot schema, sample data, expected numeric results and a tiny binary/image diagnostic |
+| `godot/tools/verify_porting.gd` | Checks the existing Godot implementation against the shared fixtures |
 | `shaders/holo_glow.glsl` | The glow post-process as plain GLSL ES 3.0, for other engines |
 
 ## Requirements
 
-- Godot **4.7** or newer (the project uses the Compatibility renderer; Forward+ works too).
+- Godot **4.7.1** for the reference project and verification (Compatibility renderer; Forward+ works too).
 - For the reference scripts: Python 3.10+ with `pip install -r reference/python/requirements.txt`.
 
 ## Try it
@@ -58,7 +61,9 @@ godot --headless --path godot --fixed-fps 60 --script res://tools/capture_demo.g
 python reference/python/holo_render.py out out/png
 ```
 
-`godot` stands for your Godot 4.7 executable (on Windows the `_console.exe` build for headless runs).
+`godot` stands for your Godot 4.7.1 executable (on Windows the `_console.exe` build for headless runs).
+In sandboxed Windows runs, first redirect `APPDATA`, `LOCALAPPDATA` and logs to project-local
+directories using the setup in [PORTING.md section 7](docs/PORTING.md#7-verification-commands-and-limits).
 
 ## Use it in a Godot project
 
@@ -96,9 +101,24 @@ More detail on each script is in `godot/addons/holo_tactical/README.md`.
 
 ## Porting to another engine
 
-Follow `SPEC.md` section 12. Keep the data files and the dump format as they are, port the
-algorithms from `reference/python/` (each has a `--self-test`), and use `shaders/holo_glow.glsl`
-for the glow. The Godot addon shows how the parts fit together.
+Start with [SPEC.md](SPEC.md) and the exact [portable contract](docs/PORTING.md)
+([한국어](docs/PORTING.ko.md)). The common JSON data, numeric algorithms and fixtures can be reused;
+scene traversal, line rendering, camera/input and shader integration need engine-specific adapters.
+Unity and Unreal ports are not included.
+
+After installing the Python requirements, run the checks without starting an engine:
+
+```bash
+python reference/python/holo_edges.py --self-test
+python reference/python/holo_contours.py --self-test
+python reference/python/verify_porting.py
+python reference/python/verify_porting.py --snapshot reference/fixtures/snapshot.json
+python reference/python/verify_porting.py --dump reference/fixtures/line_dump/axes.json
+```
+
+`holo_geometry.py` provides silhouettes and table math; `holo_render.py` is a CPU preview renderer
+(its glow/tone curve approximates the appearance rather than matching runtime pixels).
+The porting guide documents the Godot 4.7.1 check using the same fixtures and the comparison limits.
 
 ## Models
 
@@ -123,5 +143,6 @@ Free to use, change and share in any project, commercial or not, as long as you 
 - **두 가지 뷰:** 전체화면 홀로그램 재구성과, 확대·관측 이동·선택이 되는 미니어처 홀로그램 탁자.
 - **게임 연결 방식:** 게임은 '피드' 하나만 구현하면 됩니다. 피드는 접촉 목록, 기준 위치, 궤적, 폭발, 지형선을 넘겨주는 인터페이스입니다.
 - **사용법:** Godot 프로젝트에는 `godot/addons/holo_tactical/` 폴더를 복사해 넣습니다. 다른 엔진은 `SPEC.ko.md`(한국어 사양)와 `reference/python`을 기준으로 옮깁니다.
+- **공통 계약·검증:** [PORTING.ko.md](docs/PORTING.ko.md)에 좌표 변환·메시 교환·투영·조작·이력·렌더링 비교 기준을 정리했습니다. `reference/fixtures/`의 고정 데이터와 `verify_porting.py`로 엔진 없이 검사할 수 있습니다.
 - **데모:** `godot --path godot`으로 실행합니다. 테세우스 소형정·소형 항공기 모델을 쓰는 시험가동 씬은 `demo/trial.tscn`입니다.
 - **라이선스:** 출처만 표시하면 상업적 용도를 포함해 자유롭게 쓰고, 고치고, 배포할 수 있습니다. 코드는 MIT, 모델·이미지·문서·데이터는 CC BY 4.0입니다.

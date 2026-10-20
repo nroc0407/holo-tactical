@@ -73,5 +73,7 @@ def self_test():
 
 
 if __name__ == '__main__':
-    argparse.ArgumentParser().parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--self-test', action='store_true', help='run the built-in contour checks (also the default)')
+    parser.parse_args()
     self_test()

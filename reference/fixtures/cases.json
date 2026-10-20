@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "absolute_tolerance": 0.00001,
+  "colour_tolerance": 0.00392156862745098,
+  "coordinates": [
+    {"point": [1, 2, 3], "unity": [3, 2, 1], "unreal": [100, 300, 200]},
+    {"point": [-4, -5, 6], "unity": [6, -5, -4], "unreal": [-400, 600, -500]}
+  ],
+  "headings": [
+    {"heading": 0, "direction": [1, 0, 0]},
+    {"heading": 1.5707963267948966, "direction": [0, 0, 1]},
+    {"heading": -1.5707963267948966, "direction": [0, 0, -1]}
+  ],
+  "quantization": [
+    {"point": [0.005, -0.005, 0.015], "cell": [1, -1, 2]},
+    {"point": [-0.015, 0.0049, 0.0051], "cell": [-2, 0, 1]}
+  ],
+  "edges": {
+    "model_key": "box",
+    "index_pairs": [[0, 1], [0, 2], [0, 4], [1, 3], [1, 5], [2, 3], [2, 6], [3, 7], [4, 5], [4, 6], [5, 7], [6, 7]],
+    "tiny_triangle": {"vertices": [[0, 0, 0], [0.01, 0, 0], [0, 0.00001, 0.02]], "triangles": [[0, 1, 2]], "segments": 3},
+    "degenerate": {"vertices": [[0, 0, 0], [0.0001, 0, 0], [0, 0.0001, 0]], "triangles": [[0, 1, 2]], "segments": 0},
+    "near_degenerate": {"vertices": [[0, 0, 0], [0.01, 0, 0], [0.02, 0.000001, 0]], "triangles": [[0, 1, 2]], "segments": 0},
+    "crease_wedge": {"vertices": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, -0.766044443118978, 0.6427876096865393]], "triangles": [[0, 1, 2], [1, 0, 3]], "counts": [{"crease": 32, "segments": 5}, {"crease": 48, "segments": 4}]}
+  },
+  "model_transform": {"contact": "boat", "point": [1, 1, 1], "world": [1104, 2, 4780]},
+  "table": {
+    "radius": 0.62, "reach": 12000, "offset": [100, -200],
+    "points": [
+      {"position": [1100, 0, 4800], "floor": 0.02, "expected": [0.155, 0.02, 0]},
+      {"position": [4100, 1000, 1800], "floor": 0.02, "expected": [0, 0.1725, -0.155]},
+      {"position": [1100, 5, 1800], "floor": 0.02, "expected": [0, 0.0605625, 0]},
+      {"position": [1100, 4.999, 1800], "floor": 0.02, "expected": [0, 0.02, 0]},
+      {"position": [1100, 20000, 1800], "floor": 0.02, "expected": [0, 1, 0]}
+    ],
+    "picks": [{"at": [0.155, 0], "id": "boat"}, {"at": [0, -0.155], "id": "plane"}, {"at": [0.5, 0.5], "id": ""}, {"at": [0.010333333333333333, 0.005166666666666667], "id": ""}],
+    "drag": {"delta": [0.031, 0], "expected_offset": [100, -800]}
+  },
+  "shapes": [
+    {"kind": "boat", "size": 100, "beam": 20, "segments": 34, "minimum": [-50, 0, -10], "maximum": [50, 27.6, 10]},
+    {"kind": "plane", "size": 10, "segments": 8, "minimum": [-3.6, 0, -5], "maximum": [4.4, 1.6, 5]},
+    {"kind": "missile", "size": 10, "segments": 5, "minimum": [-5, -1.4, -1.4], "maximum": [5, 1.4, 1.4]}
+  ],
+  "contours": {"cone_radius": 250, "radius_tolerance": 1, "shoal_radius": 200, "shoal_tolerance": 30},
+  "dump": {
+    "path": "line_dump/axes",
+    "width": 320, "height": 180,
+    "colours": [[1, 0.22, 0.22, 1], [1, 0.22, 0.22, 1], [0.35, 0.95, 1, 1], [0.35, 0.95, 1, 1], [1, 0.85, 0.5, 0.8], [1, 0.85, 0.5, 0.8]],
+    "camera_points": [[-1, 0, -4], [1, 0, -4], [0, -1, -4], [0, 1, -4], [-0.75, -0.75, -3], [0.75, 0.75, -5]],
+    "pixels": [[137.5, 90], [182.5, 90], [160, 112.5], [160, 67.5], [137.5, 112.5], [173.5, 76.5]]
+  }
+}

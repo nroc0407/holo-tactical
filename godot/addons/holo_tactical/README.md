@@ -2,6 +2,9 @@
 
 Copy this folder to `res://addons/holo_tactical/`. It needs no plugin activation; scripts are
 preloaded by path. Spec: `SPEC.md` at the repository root.
+Exact portable data/behavior contract: `docs/PORTING.md` (`docs/PORTING.ko.md` in Korean).
+The shared fixtures are checked against this implementation by `godot/tools/verify_porting.gd`;
+see the porting guide for the Godot 4.7.1 headless command and local runtime/log setup.
 
 | Script | Role |
 |---|---|

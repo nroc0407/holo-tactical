@@ -1,0 +1,10 @@
+{
+  "format_version": 1,
+  "byte_order": "little",
+  "view": "hologram",
+  "vertices": 6,
+  "fov": 90,
+  "near": 0.1,
+  "basis": [0, 0, -1, 0, 1, 0, 1, 0, 0],
+  "origin": [10, 0, 0]
+}

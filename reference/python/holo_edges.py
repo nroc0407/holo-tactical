@@ -1,7 +1,7 @@
 """Feature edges of a triangle mesh (SPEC.md "Feature edges"): the reference for porting the
 hologram wireframe tracer to any engine. Same rules as godot/addons/holo_tactical/holo_wireframe.gd:
-weld vertices closer than WELD, keep an edge if one face uses it (outline) or two faces meet at it at
-more than `crease` degrees.
+weld vertices in the same rounded WELD grid cell, keep an edge if one face uses it (outline) or
+two faces meet at it at more than `crease` degrees.
 
   python holo_edges.py model.obj [--crease 32] [--out edges.json]
   python holo_edges.py --self-test
@@ -18,19 +18,30 @@ CREASE = 32.0
 WELD = .01
 
 
+def weld_cells(vertices, weld=WELD):
+    """Godot-compatible quantization: nearest integer, halfway away from zero."""
+    scaled = np.asarray(vertices, np.float64) / weld
+    return (np.sign(scaled) * np.floor(np.abs(scaled) + .5)).astype(np.int64)
+
+
 def feature_edges(vertices, triangles, crease=CREASE, weld=WELD):
     """vertices (n, 3) float, triangles (m, 3) int -> segment endpoints (k, 2, 3)."""
-    vertices = np.asarray(vertices, np.float64)
-    triangles = np.asarray(triangles, np.int64)
-    cells = np.round(vertices / weld).astype(np.int64)
+    vertices = np.asarray(vertices, np.float64).reshape(-1, 3)
+    triangles = np.asarray(triangles, np.int64).reshape(-1, 3)
+    if not len(vertices) or not len(triangles):
+        return np.empty((0, 2, 3), np.float64)
+    cells = weld_cells(vertices, weld)
     _, first, ids = np.unique(cells, axis=0, return_index=True, return_inverse=True)
     points = vertices[first]
     tri = ids.reshape(-1)[triangles]
     tri = tri[(tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 0] != tri[:, 2])]
     normal = np.cross(points[tri[:, 1]] - points[tri[:, 0]], points[tri[:, 2]] - points[tri[:, 0]])
     length = np.linalg.norm(normal, axis=1)
-    keep = length > 1e-12
+    # Godot compares normal.length_squared() with 1e-12 (not length with 1e-12).
+    keep = np.sum(normal * normal, axis=1) >= 1e-12
     tri, normal = tri[keep], normal[keep] / length[keep, None]
+    if not len(tri):
+        return np.empty((0, 2, 3), np.float64)
     edges = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]])
     face = np.tile(np.arange(len(tri)), 3)
     edges.sort(axis=1)

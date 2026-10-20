@@ -5,9 +5,13 @@ work from this document, the JSON in `godot/addons/holo_tactical/data/` and the 
 `reference/python/`. The Godot 4 addon (`godot/addons/holo_tactical/`) is one implementation of it.
 A Korean version is in `SPEC.ko.md`.
 
+For exact data layouts, geometry formulas, adapter conventions and runnable checks, see
+[`docs/PORTING.md`](docs/PORTING.md) (Korean: [`docs/PORTING.ko.md`](docs/PORTING.ko.md)).
+`reference/fixtures/` contains the versioned snapshot schema, example inputs and expected results.
+
 ## 1. Coordinates
 
-- Metres, Y up.
+- Metres, seconds, radians; canonical axes are right-handed, Y up.
 - A heading `h` points along `(cos h, 0, sin h)`. A model whose bow is +X faces it after a rotation
   of `-h` about Y.
 - Plan coordinates are `(x, z)`.
@@ -16,11 +20,12 @@ A Korean version is in `SPEC.ko.md`.
 ## 2. Feed (what the game provides)
 
 The hologram never reads the game's simulation. The game implements one feed answering these each
-frame (Godot: extend `holo_feed.gd`). Every item may be empty.
+frame (Godot: extend `holo_feed.gd`). List-valued methods may return empty lists; `time` and `origin`
+have numeric defaults (0 seconds, zero position/heading).
 
 | Item | Shape | Meaning |
 |---|---|---|
-| `time()` | seconds | Clock for flicker and pulses; any steadily rising clock |
+| `time()` | seconds | Table animation clock. Full-screen animation accumulates active `update(dt)` time |
 | `origin()` | `{position, heading}` | What the views centre on, usually the player's ship |
 | `contacts()` | list | Everything to draw, the own ship included (`kind: "own"`) |
 | `rounds()` | list of `{id, position, friendly}` | Rounds in flight that leave a track |
@@ -36,17 +41,22 @@ A contact has:
 - `position`, `velocity` (m/s), `heading`
 - `size`: length for ships, wingspan for aircraft (m)
 - `beam`: ships only, optional
-- `node`: optional, the model to trace into a wireframe
+- `node`: optional, an engine adapter's model handle to trace into a wireframe (not portable serialized data)
 - `model_key`: optional, cache key for that trace
 - `closing`: optional, whether it is closing on the origin
+
+Reads must be repeatable during a frame. Events are non-consuming, sorted by increasing unique
+integer ID; keep them available until all views have read them. A newly activated full-screen view
+skips events already present. Replays/time rewinds require fresh view/history state. The portable
+snapshot uses numeric arrays and `model_key`/`model_to_world` instead of a scene-node reference.
 
 ## 3. Look (`data/palette.json`)
 
 - **Background:** near-black navy.
 - **Lines:** unshaded and additive, so overlaps brighten.
 - **Colours:** own side and land cyan, enemies orange, threats (missiles, enemy flagship) red,
-  friendly round tracks pale cyan, shallows blue, blasts yellow.
-- **Flicker:** brightness `1 - amount + amount * sin(t * rate)`.
+  friendly round tracks pale cyan, shallows blue, kill blasts yellow (hit/splash cyan).
+- **Full-screen flicker:** brightness `1 - amount + amount * sin(t * rate)`.
 - **Text:** as little as possible. Symbols (section 4) stand in for labels; only the table's
   picked contact shows its range in text.
 
@@ -72,7 +82,8 @@ Used until a wireframe trace is ready, or when there is no model.
 - Aircraft: fuselage, swept wings, tailplane and fin.
 - Missile: body with cruciform tail fins.
 
-Proportions follow `holo_shapes.gd`.
+Exact proportions and segment topology are tabulated in `docs/PORTING.md` section 3 and implemented
+without an engine in `reference/python/holo_geometry.py`.
 
 ## 6. Feature edges (wireframe tracing)
 
@@ -81,14 +92,19 @@ Reference implementation: `reference/python/holo_edges.py`.
 1. Gather every visible triangle mesh under the model node, in the model's frame. Leave out flat
    planes and quads (decals, screens), immediate-mode meshes (effects), and anything under a node
    whose name starts with one of the skip names (interiors and the like).
-2. Weld vertices within 1 cm, so split normals and UV seams do not count as edges.
+2. Quantize each coordinate to `round_away_from_zero(coordinate / 0.01)`. Vertices with the same
+   integer xyz cell share the first encountered position. This is a 1 cm grid, not a search for all
+   neighbours within 1 cm; points on opposite cell boundaries can remain separate. Half-integer
+   ties round away from zero (Python's default ties-to-even is unsuitable). Skip repeated-index
+   triangles and triangles whose cross-product normal has squared length below `1e-12`.
 3. Keep only edges used by one face (outlines) and edges where two faces meet at more than
    `crease` degrees (32 full-screen, 48 on the table). The angle is measured against the first
    face that used the edge.
 4. Trace on a worker thread and cache by key. For scale: a 70k-triangle warship gave 34k edges in
    about 0.35 s.
 5. Brightness: dense wireframes add up into a blob, so alpha is multiplied by
-   `clamp(sqrt(reference / edges), 0.18, 1)` with reference 1600 full-screen and 700 on the table.
+   `clamp(sqrt(reference / max(edges, 1)), minimum, 1)` with reference 1600/minimum 0.18 full-screen
+   and reference 700/minimum 0.15 on the table. Edge order and endpoint direction are unspecified.
 
 ## 7. Contours
 
@@ -113,7 +129,7 @@ Reference implementation: `reference/python/holo_contours.py`.
     missiles 10 s) and an end ring.
   - Symbols; a pulse from the origin every 4 s out to 6 km; ship wakes (60 points, 0.5 s apart);
     round tracks (40 points, 0.08 s apart).
-  - Runner prediction (30 s); blast rings (1.6 s, a double ring for a kill).
+  - Runner prediction (30 s); blast rings (1.6 s, a yellow double ring for a kill; cyan for hit/splash).
 
 ## 9. Table (miniature)
 
@@ -122,19 +138,21 @@ Reference implementation: `reference/python/holo_contours.py`.
 - **Ranges:** 350, 700, 1500, 3000, 6000, 12000 and 24000 m, stepped through.
 - **Scales:**
   - Horizontal: radius / range.
-  - Height: max(0.45 m per 4 km, horizontal scale); drawn at floor + 0.04 + altitude x height
-    scale, clipped at 1 m.
+  - Height: max(0.45 m per 4 km, horizontal scale); altitude below 5 m stays on the floor;
+    otherwise drawn at floor + 0.04 + altitude x height scale, capped at 1 m.
   - Silhouettes: the larger of a minimum size (own ship 0.055 m, ships 0.02-0.042 m, aircraft
     0.024 m, missiles 0.016 m) and true scale.
   - Land relief: x1.3, or true scale when zoomed in far enough for that to be larger.
-- **API:** every call emits `acted(kind, world point, inward)`, so the game can animate whoever
-  works the table.
-  - `table_hit(origin, direction)`: table plan point, or none
+- **API:** actions emit `acted(kind, world point, inward)`, so the game can animate whoever
+  works the table. Queries do not emit a signal.
+  - `table_hit(origin, direction)`: table plan point, or none; query only, no signal
   - `step_range(inward)`: emits zoom
   - `begin_drag` / `drag_to`: emits pan. The view's centre slides the other way so the grabbed
     point stays under the sight (at most 30 km off).
-  - `end_drag`: a press that moved less than 1.2 cm is a click and picks at that point.
-  - `pick` (3.5 cm radius, nearest contact), `recenter`: emits center
+  - `end_drag`: a press that moved less than 1.2 cm restores the starting offset, then picks at the
+    pressed point (emits pick). A real drag ends without an additional signal.
+  - `pick`: emits pick; nearest non-own contact at strictly less than 3.5 cm, first in feed order
+    on equal distances; an empty pick clears selection. `recenter`: emits center.
 - **Display:** three range rings, twelve bearing ticks and a sweep on the floor. When the view has
   slid the origin off the table, a chevron at the edge points to it. The picked contact gets a
   bracket, a pulsing ring and its range in text.
@@ -152,13 +170,16 @@ Reference implementation: `reference/python/holo_contours.py`.
 ## 11. Line dump (headless captures)
 
 - Two files, `<name>.json` (header) and `<name>.bin`.
-  - bin: float32 xyz for every vertex, then float32 rgba for every vertex. Consecutive vertex
+  - bin: little-endian float32 xyz for every vertex, then float32 rgba for every vertex. Consecutive vertex
     pairs are segments.
   - Header: `vertices`, `fov` (vertical, degrees), `near`, `basis` (camera X, Y, Z axes, nine
-    numbers), `origin`, plus any notes.
+    numbers), `origin`, plus any notes. New writers add `format_version: 1`, `byte_order: "little"`;
+    missing metadata is accepted as legacy v1. The camera looks down local -Z; basis axes are
+    stored consecutively (see the exact matrix formula in `docs/PORTING.md` section 6).
   - A table dump is written in the table's frame, with the camera moved into that frame too.
 - `reference/python/holo_render.py` turns dumps into PNGs: additive lines, a three-level Gaussian
-  glow, vignette and dithering.
+  glow, vignette and dithering. This CPU preview uses a separate tone curve/glow approximation;
+  it is not a pixel-identical capture of the runtime shader.
 
 ## 12. Porting checklist
 
@@ -169,3 +190,6 @@ Reference implementation: `reference/python/holo_contours.py`.
 5. Symbols and palette read from the data files.
 6. The glow post-process.
 7. Optional: the table and its action signal, and the headless line dump.
+8. Run `python reference/python/verify_porting.py`; compare a new implementation with
+   `reference/fixtures/cases.json`. The same vectors exercise the actual Godot code through
+   `godot/tools/verify_porting.gd`. See `docs/PORTING.md` section 7 for commands and coverage limits.

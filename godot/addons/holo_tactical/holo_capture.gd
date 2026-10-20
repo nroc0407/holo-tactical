@@ -8,6 +8,8 @@ extends RefCounted
 
 ## Dumps a view (holo_world.gd or holo_table.gd: anything with line_sources()) seen by `camera`.
 ## A table is written in its own frame, so the camera is moved into that frame too.
+## V1 expects a centred perspective camera, KEEP_HEIGHT, zero h/v offsets and unit scale;
+## table transforms must also have unit scale. Exact contract: docs/PORTING.md, section 6.
 static func dump(view: Node3D, camera: Camera3D, path: String, extra: Dictionary = {}) -> void:
 	var verts := PackedFloat32Array()
 	var colours := PackedFloat32Array()
@@ -20,7 +22,7 @@ static func dump(view: Node3D, camera: Camera3D, path: String, extra: Dictionary
 	file.store_buffer(verts.to_byte_array())
 	file.store_buffer(colours.to_byte_array())
 	file.close()
-	var header := {"view": "table" if table else "hologram", "vertices": verts.size() / 3, "fov": camera.fov, "near": camera.near,
+	var header := {"format_version": 1, "byte_order": "little", "view": "table" if table else "hologram", "vertices": verts.size() / 3, "fov": camera.fov, "near": camera.near,
 		"basis": [eye.basis.x.x, eye.basis.x.y, eye.basis.x.z, eye.basis.y.x, eye.basis.y.y, eye.basis.y.z, eye.basis.z.x, eye.basis.z.y, eye.basis.z.z],
 		"origin": [eye.origin.x, eye.origin.y, eye.origin.z]}
 	header.merge(extra)

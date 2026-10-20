@@ -5,7 +5,8 @@ extends RefCounted
 ## lines_for returns null and the caller draws its simple shape. Results are cached by key.
 ## The algorithm is SPEC.md "Feature edges"; reference/python/holo_edges.py is the same in NumPy.
 const CREASE := 32.0
-## Vertices closer than this (m) are welded, so split normals and UV seams do not count as edges.
+## Grid cell size (m). Same round(position / WELD) cell is welded; ties round away from zero.
+## This is grid quantization, not a Euclidean distance search. SPEC.md "Feature edges".
 const WELD := .01
 
 ## Node names (prefixes) whose meshes are not the model's shape (interiors, decals, effects):
