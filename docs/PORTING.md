@@ -213,6 +213,11 @@ scene depth and no depth writes from transparent lines. This corresponds to the 
 unshaded/ADD/ALPHA settings and its default opaque-only depth draw. The selected range label bypasses
 depth testing. Full-view mode isolates the hologram layer and disables fog/underwater effects.
 
+With Sobel outlines on (SPEC section 8; the default), the full-screen view differs: opaque solid
+twins write depth, the Sobel pass is drawn first among the transparent passes, and the full-screen
+lines skip the depth test so the twins hide none of them. Sobel outlines exist only in the
+rendered picture; a line dump does not contain them.
+
 Use a nominal one-pixel line baseline, fixed viewport/FOV and fixed exposure, with auto-exposure,
 motion blur and temporal jitter disabled during comparison. Line thickness/antialiasing are
 backend choices in the current runtime, not portable pixel guarantees. Apply glow to the 3D view,

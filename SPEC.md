@@ -125,6 +125,20 @@ Reference implementation: `reference/python/holo_contours.py`.
   - Shallows, 1 m below the surface.
 - **Live layer:** redrawn every frame.
   - Contacts: a wireframe twin following the model's transform, or the silhouette.
+  - Sobel outlines: feature edges keep creases only, so the outlines that depend on where the
+    camera stands (the rim of a round hull) are missing. They are found on screen and added
+    (`sobel` in `palette.json`; `enabled` switches them off).
+    - Every contact with a wireframe first draws all its model's triangles in its flat tint, with
+      depth (a solid twin).
+    - A full-screen pass runs a 3x3 Sobel filter over the distance in front of the camera (m),
+      its taps `thickness` pixels (1) apart.
+    - Line strength is `smoothstep(threshold, 2 * threshold, |G| / (4 * nearest tap distance))`
+      with `threshold` 0.02. Empty background counts as the far plane.
+    - The line takes the tint of the nearest tap under the filter, times `strength` (0.9) and the
+      flicker. The solid twins are painted over with the background colour, so they do not show.
+    - The hologram's lines are added after this pass without a depth test, so lines behind a model
+      still show through. Fallback silhouettes and the table get no Sobel outlines. Plain GLSL
+      version: `shaders/holo_sobel.glsl`.
   - Air contacts: a drop line to the sea with a ring, a predicted dashed path (aircraft 20 s,
     missiles 10 s) and an end ring.
   - Symbols; a pulse from the origin every 4 s out to 6 km; ship wakes (60 points, 0.5 s apart);
@@ -188,7 +202,7 @@ Reference implementation: `reference/python/holo_contours.py`.
 3. Layers and camera culling: a hologram-only mode, with fog and underwater effects held off.
 4. Feature-edge tracing on a worker thread, with a cache.
 5. Symbols and palette read from the data files.
-6. The glow post-process.
+6. The glow post-process. Optional: the Sobel outline pass before it.
 7. Optional: the table and its action signal, and the headless line dump.
 8. Run `python reference/python/verify_porting.py`; compare a new implementation with
    `reference/fixtures/cases.json`. The same vectors exercise the actual Godot code through

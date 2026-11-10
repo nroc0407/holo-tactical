@@ -41,6 +41,10 @@ var _materials: Dictionary = {}
 var _saved_cull := 0
 var _saved_environment: Dictionary = {}
 var _building_static := true
+var _sobel: ShaderMaterial
+var _sobel_screen: MeshInstance3D
+var _sobel_strength := 0.0
+var _solid_materials: Dictionary = {}
 
 
 func setup(feed_value: Feed) -> void:
@@ -55,8 +59,41 @@ func setup(feed_value: Feed) -> void:
 		node.extra_cull_margin = 16384.0
 		add_child(node)
 	for tint: String in ["own", "hostile", "threat"]: _materials[tint] = glow_material(Style.colour(tint), false)
+	var sobel: Dictionary = Style.palette().get("sobel", {})
+	if bool(sobel.get("enabled", false)): _setup_sobel(sobel)
 	_contours = feed.terrain_contours()
 	visible = false
+
+
+## Sobel outlines (holo_sobel.gdshader): a quad over the whole screen, drawn before the lines, that
+## finds outlines in the depth of the contacts' solid twins (_twin). The lines stop testing depth,
+## so the twins hide none of them.
+func _setup_sobel(sobel: Dictionary) -> void:
+	_sobel = ShaderMaterial.new()
+	_sobel.shader = load("res://addons/holo_tactical/holo_sobel.gdshader")
+	_sobel.render_priority = -100
+	_sobel.set_shader_parameter("background", Style.colour("background"))
+	_sobel.set_shader_parameter("threshold", float(sobel.get("threshold", .02)))
+	_sobel.set_shader_parameter("thickness", float(sobel.get("thickness", 1.0)))
+	_sobel_strength = float(sobel.get("strength", .9))
+	var quad := QuadMesh.new()
+	quad.size = Vector2(2, 2)
+	_sobel_screen = MeshInstance3D.new()
+	_sobel_screen.mesh = quad
+	_sobel_screen.layers = layer
+	_sobel_screen.material_override = _sobel
+	_sobel_screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_sobel_screen.extra_cull_margin = 16384.0
+	add_child(_sobel_screen)
+	for child: Node in get_children():
+		if child != _sobel_screen: ((child as MeshInstance3D).material_override as StandardMaterial3D).no_depth_test = true
+	for tint: String in _materials:
+		(_materials[tint] as StandardMaterial3D).no_depth_test = true
+		var solid := StandardMaterial3D.new()
+		solid.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		solid.albedo_color = Color(Style.colour(tint), 1.0)
+		solid.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_solid_materials[tint] = solid
 
 
 ## An unshaded, additive line material.
@@ -169,6 +206,10 @@ func _build_live(camera: Camera3D, dt: float) -> void:
 	_live_mesh.surface_begin(Mesh.PRIMITIVE_LINES)
 	var palette := Style.palette()
 	var flicker := 1.0 - float(palette.flicker.amount) + float(palette.flicker.amount) * sin(_clock * float(palette.flicker.rate))
+	if _sobel != null:
+		_sobel.set_shader_parameter("strength", _sobel_strength * flicker)
+		# Kept at the camera so it is never culled; its shader places it over the screen.
+		if camera != null: _sobel_screen.global_position = camera.global_position
 	var predict: Dictionary = palette.predict_seconds
 	var origin: Dictionary = feed.origin()
 	var cyan := Style.colour("own")
@@ -228,6 +269,17 @@ func _twin(contact: Dictionary, tint: String, alive: Dictionary) -> bool:
 		twin.set_meta("tint", tint)
 		twin.material_override = (_materials[tint] as StandardMaterial3D).duplicate()
 		twin.set_meta("glow", Wireframe.glow_for(mesh.surface_get_array_len(0) / 2, float(wire.glow_reference)))
+		if _sobel != null:
+			# The solid twin the Sobel outlines are found on, in the contact's flat tint.
+			var solid: MeshInstance3D = twin.get_node_or_null("Solid")
+			if solid == null:
+				solid = MeshInstance3D.new()
+				solid.name = "Solid"
+				solid.layers = layer
+				solid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				twin.add_child(solid)
+			solid.mesh = Wireframe.solid_for(str(contact.get("model_key", contact.id)), node)
+			solid.material_override = _solid_materials[tint]
 	twin.global_transform = node.global_transform
 	alive[key] = true
 	return true

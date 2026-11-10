@@ -14,5 +14,6 @@
  "flicker": {"amount": 0.12, "rate": 21.0},
  "grid": {"fine": [100.0, 4000.0], "coarse": [1000.0, 16000.0], "fine_alpha": 0.09, "coarse_alpha": 0.16},
  "predict_seconds": {"plane": 20.0, "missile": 10.0, "runner": 30.0},
- "wireframe": {"crease": 32.0, "table_crease": 48.0, "glow_reference": 1600.0, "table_glow_reference": 700.0}
+ "wireframe": {"crease": 32.0, "table_crease": 48.0, "glow_reference": 1600.0, "table_glow_reference": 700.0},
+ "sobel": {"enabled": true, "threshold": 0.02, "thickness": 1.0, "strength": 0.9}
 }

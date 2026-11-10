@@ -14,6 +14,7 @@ const WELD := .01
 static var skip_names: Array[String] = []
 static var _cache: Dictionary = {}
 static var _jobs: Dictionary = {}
+static var _solids: Dictionary = {}
 
 
 ## The traced lines mesh for `key`, starting the trace from `node` if it is not cached; null until it
@@ -43,10 +44,37 @@ static func lines_for(key: String, node: Node3D, crease: float = CREASE) -> Arra
 	return null
 
 
+## The model's triangles as one mesh in `node`'s frame, cached by key: the solid twin whose depth
+## the Sobel outlines (holo_sobel.gdshader) are found in. Null when the node has no triangles.
+static func solid_for(key: String, node: Node3D) -> ArrayMesh:
+	if _solids.has(key): return _solids[key]
+	if node == null or not node.is_inside_tree(): return null
+	var vertices := PackedVector3Array()
+	var indices := PackedInt32Array()
+	for surface: Array in gather(node):
+		var base := vertices.size()
+		vertices.append_array(surface[0])
+		for index: int in surface[1]: indices.append(base + index)
+	var mesh: ArrayMesh = null
+	if indices.size() >= 3:
+		mesh = ArrayMesh.new()
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_INDEX] = indices
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_solids[key] = mesh
+	return mesh
+
+
 ## Forgets cached traces (all, or one key), e.g. after a model is rebuilt under the same key.
 static func forget(key: String = "") -> void:
-	if key == "": _cache.clear()
-	else: _cache.erase(key)
+	if key == "":
+		_cache.clear()
+		_solids.clear()
+	else:
+		_cache.erase(key)
+		_solids.erase(key)
 
 
 ## Every visible triangle surface under `root` as [vertices in root's frame, indices].

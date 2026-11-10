@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add Sobel outlines to the full-screen hologram: a screen-space depth pass over solid twins of the traced models draws the view-dependent outlines that feature edges miss (`sobel` in `palette.json`, on by default; Godot shader and plain GLSL).
 - Document the exact portable snapshot/mesh, coordinate, silhouette, table, history, rendering and dump contracts (English/Korean).
 - Add a versioned JSON schema, fixed numeric fixtures, a diagnostic binary/image and Python/Godot verification runners; no engine port is included.
 - Fix the contour `--self-test` option; match Python feature-edge rounding/degenerate handling to Godot and handle empty meshes.

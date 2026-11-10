@@ -23,7 +23,7 @@ interface, so it fits any game that can list its contacts.
 | `reference/python/` | Feature edges, contours, silhouettes/table geometry, line-dump renderer and portable verification runner |
 | `reference/fixtures/` | Versioned snapshot schema, sample data, expected numeric results and a tiny binary/image diagnostic |
 | `godot/tools/verify_porting.gd` | Checks the existing Godot implementation against the shared fixtures |
-| `shaders/holo_glow.glsl` | The glow post-process as plain GLSL ES 3.0, for other engines |
+| `shaders/holo_glow.glsl`, `shaders/holo_sobel.glsl` | The glow post-process and the Sobel outline pass as plain GLSL ES 3.0, for other engines |
 
 ## Requirements
 
