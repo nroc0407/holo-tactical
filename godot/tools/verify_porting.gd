@@ -1,6 +1,6 @@
 extends SceneTree
 ## Verify the actual Godot implementation against the same portable vectors used by Python.
-## Godot 4.7.1 --headless --path godot --script res://tools/verify_porting.gd
+## Godot 4.8 --headless --path godot --script res://tools/verify_porting.gd
 const Table = preload("res://addons/holo_tactical/holo_table.gd")
 const Shapes = preload("res://addons/holo_tactical/holo_shapes.gd")
 const Wireframe = preload("res://addons/holo_tactical/holo_wireframe.gd")

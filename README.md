@@ -27,7 +27,7 @@ interface, so it fits any game that can list its contacts.
 
 ## Requirements
 
-- Godot **4.7.1** for the reference project and verification (Compatibility renderer; Forward+ works too).
+- Godot **4.8** for the reference project and verification (Compatibility renderer; Forward+ works too).
 - For the reference scripts: Python 3.10+ with `pip install -r reference/python/requirements.txt`.
 
 ## Try it
@@ -61,7 +61,7 @@ godot --headless --path godot --fixed-fps 60 --script res://tools/capture_demo.g
 python reference/python/holo_render.py out out/png
 ```
 
-`godot` stands for your Godot 4.7.1 executable (on Windows the `_console.exe` build for headless runs).
+`godot` stands for your Godot 4.8 executable (on Windows the `_console.exe` build for headless runs).
 In sandboxed Windows runs, first redirect `APPDATA`, `LOCALAPPDATA` and logs to project-local
 directories using the setup in [PORTING.md section 7](docs/PORTING.md#7-verification-commands-and-limits).
 

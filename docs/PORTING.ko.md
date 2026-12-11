@@ -260,7 +260,7 @@ Godot ImmediateMesh가 float32 덤프 이전에 정점 색상을 8비트 채널�
 특징선 순서·방향은 무시하되 중복 개수는 보존한다. 잘못된 스냅샷,
 ID·인덱스 참조, 잘리거나 형식이 틀린 덤프를 거부하는 검사도 있다.
 
-실제 Godot 코드는 **4.7.1**로 검사한다. 이 Windows 작업 공간의 명령은 다음과 같으며,
+실제 Godot 코드는 **4.8**로 검사한다. 이 Windows 작업 공간의 명령은 다음과 같으며,
 런타임·캐시·로그는 모두 프로젝트 내부에 둔다.
 
 ```powershell
@@ -269,11 +269,11 @@ $runtime = Join-Path $project '.runtime'
 New-Item -ItemType Directory -Force -Path "$runtime/appdata", "$runtime/localappdata", "$runtime/logs" | Out-Null
 $env:APPDATA = "$runtime/appdata"
 $env:LOCALAPPDATA = "$runtime/localappdata"
-& 'C:\Users\Choi\Downloads\Godot_v4.7.1-stable_win64.exe\Godot_v4.7.1-stable_win64_console.exe' --headless --path $project --log-file "$runtime/logs/verify-porting.log" --script res://tools/verify_porting.gd
+& 'C:\Users\Choi\Documents\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe' --headless --path $project --log-file "$runtime/logs/verify-porting.log" --script res://tools/verify_porting.gd
 python reference/python/verify_porting.py --dump out/verification/godot_axes.json
 ```
 
-다른 컴퓨터에서는 설치된 Godot 4.7.1 콘솔 실행 파일로 바꾸고, 항상 `--headless --path`로
+다른 컴퓨터에서는 설치된 Godot 4.8 콘솔 실행 파일로 바꾸고, 항상 `--headless --path`로
 `project.godot`을 직접 포함하는 폴더를 지정한다. 퇴역한 Godot 4.6.1로 대체하지 않는다.
 GDScript 검사는 같은 데이터로 기존 탁자·실루엣·특징선·등고선을 시험하며, 이력 생명주기·조작 신호·
 재질 깊이 설정·실제 덤프 출력도 확인한다. 생성한 axes 덤프는 Python에서 독립적으로 검사한다.

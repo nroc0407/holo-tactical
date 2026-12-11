@@ -278,7 +278,7 @@ pixel vectors still use `1e-5`; the stored float32 fixture colours themselves ar
 Triangle/segment ordering is ignored for geometric edge comparisons; multiplicity is preserved.
 Negative tests reject malformed snapshots, unresolved IDs/indices and malformed/truncated dumps.
 
-To check the actual Godot code, use **4.7.1**. On this Windows workspace the supported headless
+To check the actual Godot code, use **4.8**. On this Windows workspace the supported headless
 command is below; all runtime/cache/log paths stay project-local:
 
 ```powershell
@@ -287,11 +287,11 @@ $runtime = Join-Path $project '.runtime'
 New-Item -ItemType Directory -Force -Path "$runtime/appdata", "$runtime/localappdata", "$runtime/logs" | Out-Null
 $env:APPDATA = "$runtime/appdata"
 $env:LOCALAPPDATA = "$runtime/localappdata"
-& 'C:\Users\Choi\Downloads\Godot_v4.7.1-stable_win64.exe\Godot_v4.7.1-stable_win64_console.exe' --headless --path $project --log-file "$runtime/logs/verify-porting.log" --script res://tools/verify_porting.gd
+& 'C:\Users\Choi\Documents\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe' --headless --path $project --log-file "$runtime/logs/verify-porting.log" --script res://tools/verify_porting.gd
 python reference/python/verify_porting.py --dump out/verification/godot_axes.json
 ```
 
-On another machine use its Godot 4.7.1 console executable, always with `--headless --path` pointing
+On another machine use its Godot 4.8 console executable, always with `--headless --path` pointing
 to the folder containing `project.godot`. Do not substitute the retired Godot 4.6.1 executable.
 The GDScript checks use the same case file against the existing table, shapes, tracer and contours;
 they additionally check history lifecycle, action signals, material depth settings and the actual

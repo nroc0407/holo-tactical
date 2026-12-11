@@ -1,4 +1,4 @@
-; Holo Tactical demo project. Open with Godot 4.7+ (--path pointing at this folder).
+; Holo Tactical demo project. Open with Godot 4.8+ (--path pointing at this folder).
 
 config_version=5
 
@@ -6,7 +6,7 @@ config_version=5
 
 config/name="Holo Tactical Demo"
 run/main_scene="res://demo/holo_demo.tscn"
-config/features=PackedStringArray("4.7", "GL Compatibility")
+config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [display]
 
