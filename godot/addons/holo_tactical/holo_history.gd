@@ -1,7 +1,7 @@
 extends RefCounted
 ## Wakes behind ships and tracks behind rounds in flight, sampled from a feed (holo_feed.gd) so they
 ## are there the moment a view opens. Positions are world points.
-const Feed = preload("res://addons/holo_tactical/holo_feed.gd")
+const Feed = preload("holo_feed.gd")
 ## Ships leave wakes; one sample per WAKE_STEP s, WAKE_POINTS kept. Rounds: TRACK_STEP s, TRACK_POINTS.
 const WAKE_KINDS := ["own", "boat", "boss"]
 var wake_step := .5

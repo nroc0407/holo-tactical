@@ -6,11 +6,11 @@ extends Node3D
 ## predicted paths, blast rings, a pulse from the origin and map symbols in place of text.
 ## Use: add under the 3D world, setup(feed), then set_active(true, camera, environment) and call
 ## update(dt) every frame. The game must not switch its own fog back on while it is up.
-const Feed = preload("res://addons/holo_tactical/holo_feed.gd")
-const Style = preload("res://addons/holo_tactical/holo_style.gd")
-const Wireframe = preload("res://addons/holo_tactical/holo_wireframe.gd")
-const Shapes = preload("res://addons/holo_tactical/holo_shapes.gd")
-const History = preload("res://addons/holo_tactical/holo_history.gd")
+const Feed = preload("holo_feed.gd")
+const Style = preload("holo_style.gd")
+const Wireframe = preload("holo_wireframe.gd")
+const Shapes = preload("holo_shapes.gd")
+const History = preload("holo_history.gd")
 
 ## The render layer only the hologram draws on while it is up (pick one the game does not use).
 var layer := 1 << 18
@@ -70,7 +70,7 @@ func setup(feed_value: Feed) -> void:
 ## so the twins hide none of them.
 func _setup_sobel(sobel: Dictionary) -> void:
 	_sobel = ShaderMaterial.new()
-	_sobel.shader = load("res://addons/holo_tactical/holo_sobel.gdshader")
+	_sobel.shader = preload("holo_sobel.gdshader")
 	_sobel.render_priority = -100
 	_sobel.set_shader_parameter("background", Style.colour("background"))
 	_sobel.set_shader_parameter("threshold", float(sobel.get("threshold", .02)))

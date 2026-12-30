@@ -7,12 +7,12 @@ extends Node3D
 ## Worked by hand through the API: table_hit (where a sight line meets it), step_range (zoom),
 ## begin_drag / drag_to / end_drag (slide the view; a press let go in place is a click), pick and
 ## recenter. Each of these emits `acted` so the game can animate whoever works the table.
-const Feed = preload("res://addons/holo_tactical/holo_feed.gd")
-const Style = preload("res://addons/holo_tactical/holo_style.gd")
-const Wireframe = preload("res://addons/holo_tactical/holo_wireframe.gd")
-const Shapes = preload("res://addons/holo_tactical/holo_shapes.gd")
-const History = preload("res://addons/holo_tactical/holo_history.gd")
-const World = preload("res://addons/holo_tactical/holo_world.gd")
+const Feed = preload("holo_feed.gd")
+const Style = preload("holo_style.gd")
+const Wireframe = preload("holo_wireframe.gd")
+const Shapes = preload("holo_shapes.gd")
+const History = preload("holo_history.gd")
+const World = preload("holo_world.gd")
 
 ## kind: "zoom" | "pan" | "pick" | "center"; at: the world point on the table it is about; inward:
 ## for zoom, true when zooming in.
